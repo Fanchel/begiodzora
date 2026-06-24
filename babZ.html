@@ -1,0 +1,229 @@
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Java is working on Fedora!");
+    }
+}
+java
+
+
+
+
+console.log("JavaScript is working on Fedora!");
+<!DOCTYPE html>
+<html> lnaguage="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Begi od zora</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #912F9C;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #game {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            background: linear-gradient(to right, #912F9C, #912F9C);
+            border: 2px solid #627;
+            overflow: hidden;
+        }
+
+        #ground {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 100px;
+            background-color: #627;
+        }
+
+        #player {
+            position: absolute;
+            left: 80px;
+            width: 50px;
+            height: 60px;
+            bottom: 50px;
+            background-color: #912F9C;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(120, 0, 135, 0.85);
+        }
+
+        .obstacle {
+            position: absolute;
+            width: 30px;
+            height: 90px;
+            background-color: rgb(30, 9, 9);
+            bottom: 50px;
+        }
+
+        #score {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #08db21;
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        #message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #08db21;
+            font-size: 36px;
+            text-align: center;
+            display: none;
+        }
+        </style>
+        </head>
+        <body>
+            <div id="game">
+                <div id="player"></div>
+                <div id="ground"></div>
+                <div id="score">Score: 0</div>
+                <div id="message">Game Over! Press Space to Restart</div>
+                </div>
+
+                <script>
+                    const player = document.getElementById("player");
+                    const game = document.getElementById("game");
+                    const scoreText = document.getElementById("score");
+                    const message = document.getElementById("message");
+
+                    const gameWidth = 1280;
+                    const gameHeight = 720;
+                    const groundHeight = 100;
+
+                    let playerY = 50;
+                    let playerVelocityY = 0;
+                    const gravity = 0.5;
+                    const jumpPower = -12;
+                    let isJumping = false;
+
+                    let obstacles = [];
+                    let spawnTimer = 0;
+                    let score = 0;
+                    let speed = 8;
+                    let running = true;
+
+                    function spawnObstacle () {
+                        const obstacle = document.createElement("div");
+                        obstacle.className = "obstacle";
+                        const height = 30 + Math.random() * 60;
+                        obstacle.style.height = `${height}px`;
+                        obstacle.style.right = "-40px";
+                        obstacle.style.bottom = `${groundHeight}px`;
+                        game.appendChild(obstacle);
+                        obstacles.push({ el: obstacle, x: gameWidth, width: 30, height: height });
+                    }
+
+                    function resetGame() {
+                        obstacles.forEach(obs => game.removeChild(obs.el));
+                        obstacles = [];
+                        spawnTimer = 0;
+                        score = 0;
+                        speed = 8;
+                        running = true;
+                        playerY = 50;
+                        playerVelocityY = 0;
+                        isJumping = false;
+                        player.style.bottom = `${playerY}px`;
+                        scoreText.textContent = "Score: 0";
+                        message.style.display = "none";
+                        requestAnimationFrame(loop);
+                    }
+
+                    function gameOver() {
+                        running = false;
+                        message.style.display = "block";
+                    }
+
+                    function loop() {
+                        if (!running) return;
+
+                        // Jump physics
+                        if (isJumping) {
+                            playerVelocityY += gravity;
+                            playerY -= playerVelocityY;
+
+                            if (playerY <= 50) {
+                                playerY = 50;
+                                playerVelocityY = 0;
+                                isJumping = false;
+                            }
+                            player.style.bottom = `${playerY}px`;
+                        }
+
+                        // spawn obstacles
+                        spawnTimer -= 1;
+                        if (spawnTimer <= 0) {
+                            spawnObstacle();
+                            spawnTimer = 90 + Math.random() * 60;
+                        }
+
+                        // Move obstacles
+                        obstacles.forEach((obs, index) => {
+                            obs.x -= speed;
+                            obs.el.style.transform = `translateX(${obs.x}px)`;
+
+                            if ((obs.x + obs.width) < 0) {
+                                obs.el.remove();
+                                obstacles.splice(index, 1);
+                                score += 1;
+                                scoreText.textContent = `Score: ${score}`;
+                                if (score % 5 === 0) {
+                                    speed += 2;
+                                }
+                            }
+
+                            // Collision detection
+                            const playerLeft = 80;
+                            const playerRight = playerLeft + 50;
+                            const playerTop = playerY + 60;
+                            const playerBottom = playerY;
+
+                            const obstacleLeft = obs.x;
+                            const obstacleRight = obstacleLeft + obs.width;
+                            const obstacleTop = groundHeight + obs.height;
+                            const obstacleBottom = groundHeight;
+
+                            if (
+                                playerRight > obstacleLeft &&
+                                playerLeft < obstacleRight &&
+                                playerBottom < obstacleTop &&
+                                playerTop > obstacleBottom
+                            ) {
+                                gameOver();
+                            }
+                        });
+
+                        requestAnimationFrame(loop);
+                    }
+
+                    document.body.addEventListener("keydown", (event) => {
+                        if (event.code === "Space") {
+                            if (!running) {
+                                resetGame();
+                                return;
+                            }
+
+                            if (!isJumping) {
+                                playerVelocityY = jumpPower;
+                                isJumping = true;
+                            }
+                        }
+                    });
+
+                    player.style.bottom = `${playerY}px`;
+                    requestAnimationFrame(loop);
+                </script>
+</body>
+</html>
